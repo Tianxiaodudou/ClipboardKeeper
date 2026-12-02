@@ -17,8 +17,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:javaPreCompileRelease
 > Task :app:mergeReleaseArtProfile
-> Task :app:mapReleaseSourceSetPaths
 > Task :app:parseReleaseLocalResources
+> Task :app:mapReleaseSourceSetPaths
 > Task :app:checkReleaseAarMetadata
 > Task :app:compileReleaseNavigationResources
 > Task :app:generateReleaseRFile
@@ -31,11 +31,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:mergeReleaseStartupProfile
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
-> Task :app:processReleaseManifestForPackage
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
 > Task :app:sdkReleaseDependencyData
+> Task :app:processReleaseManifestForPackage
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
@@ -56,17 +56,17 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796222284460.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796225515562.json
 
-BUILD SUCCESSFUL in 2m
+BUILD SUCCESSFUL in 1m 29s
 48 actionable tasks: 48 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 == APK entries ==
-  2729540  1981-01-01 01:01   classes.dex
+  2731692  1981-01-01 01:01   classes.dex
        49  1981-01-01 01:01   META-INF/xposed/java_init.list
        56  1981-01-01 01:01   META-INF/xposed/module.prop
         7  1981-01-01 01:01   META-INF/xposed/scope.list
-     7496  1981-01-01 01:01   AndroidManifest.xml
+     7656  1981-01-01 01:01   AndroidManifest.xml
 == module.prop ==
 minApiVersion=101
 targetApiVersion=102

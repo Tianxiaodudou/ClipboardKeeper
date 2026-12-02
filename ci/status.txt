@@ -1,5 +1,5 @@
-run=62
-ref=v1.0.0
+run=63
+ref=main
 version=1.0.0 (27)
 status=success
 
@@ -7,4 +7,4 @@ status=success
 build=success pack=success upload=success
 == ls dist ==
 total 3188
--rw-r--r-- 1 runner runner 3264334 Dec  2 14:40 1.0.0-ClipboardKeeper.apk
+-rw-r--r-- 1 runner runner 3264358 Dec  2 15:33 1.0.0-ClipboardKeeper.apk
