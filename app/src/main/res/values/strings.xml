@@ -64,6 +64,11 @@
     <string name="read_permission_count">共 %1$d 个应用</string>
     <string name="read_permission_loading">正在加载应用列表…</string>
     <string name="read_permission_save_failed">保存失败，请确认已授予 Root 权限</string>
+    <string name="read_permission_search_hint">搜索应用名称或包名</string>
+    <string name="read_permission_no_match">没有匹配的应用</string>
+    <string name="read_permission_match">匹配 %1$d 个应用</string>
+    <string name="search">搜索</string>
+    <string name="search_close">取消</string>
 
     <string name="filter_title">过滤规则</string>
     <string name="filter_add">新建规则</string>
