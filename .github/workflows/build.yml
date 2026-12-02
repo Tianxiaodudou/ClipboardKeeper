@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      warning_mode_all:
+        description: 'Gradle --warning-mode all（排查弃用警告时打开）'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -13,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -51,13 +56,13 @@ jobs:
           wc -c release_body.md
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.8.2'
 
@@ -90,9 +95,11 @@ jobs:
 
       - name: Build release APK
         id: build
+        env:
+          GRADLE_WARNING_MODE: ${{ inputs.warning_mode_all && '--warning-mode all' || '' }}
         run: |
           set -o pipefail
-          gradle --no-daemon --console=plain assembleRelease \
+          gradle --no-daemon --console=plain assembleRelease ${GRADLE_WARNING_MODE} \
             -PversionCodeOverride=${{ steps.version.outputs.VC }} \
             -PversionNameOverride=${{ steps.version.outputs.VN }} 2>&1 | tee build.log
 
@@ -139,7 +146,7 @@ jobs:
       - name: Upload artifact
         id: upload
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ClipboardKeeper-${{ steps.version.outputs.VN }}
           path: dist/*.apk
