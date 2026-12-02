@@ -1,45 +1,106 @@
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
+Settings file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/settings.gradle': line 14
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('url = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at settings_9e67w9hzxpjfedodqg976toro$_run_closure1$_closure2$_closure3.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/settings.gradle:14)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at settings_9e67w9hzxpjfedodqg976toro$_run_closure1$_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/settings.gradle:14)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+
+> Configure project :app
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 22
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('namespace = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:22)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw.run(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:21)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 48
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('signingConfig = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure7$_closure13.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:48)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure7.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:46)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 51
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('shrinkResources = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure7$_closure13.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:51)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure7.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:46)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 62
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('buildConfig = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure9.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:62)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:61)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 63
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('compose = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure9.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:63)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:61)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 73
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('abortOnError = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure11.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:73)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:72)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+Build file '/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle': line 74
+Properties should be assigned using the 'propName = value' syntax. Setting a property via the Gradle-generated 'propName value' or 'propName(value)' syntax in Groovy DSL has been deprecated. This is scheduled to be removed in Gradle 10. Use assignment ('checkReleaseBuilds = <value>') instead. Consult the upgrading guide for further information: https://docs.gradle.org/9.8.2/userguide/upgrading_version_8.html#groovy_space_assignment_syntax
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2$_closure11.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:74)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+	at build_dh9389esum8meus3isvyoocnw$_run_closure2.doCall$original(/home/runner/work/ClipboardKeeper/ClipboardKeeper/app/build.gradle:72)
+	(Run with --stacktrace to get the full stack trace of this deprecation warning.)
+
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preReleaseBuild UP-TO-DATE
 > Task :app:mergeReleaseJniLibFolders
 > Task :app:mergeReleaseNativeLibs
 > Task :app:checkReleaseDuplicateClasses
 > Task :app:generateReleaseBuildConfig
+> Task :app:generateReleaseResources
 
 > Task :app:stripReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :app:generateReleaseResources
-> Task :app:extractReleaseNativeSymbolTables
 > Task :app:packageReleaseResources
-> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:extractReleaseNativeSymbolTables
 > Task :app:processReleaseNavigationResources
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
 > Task :app:javaPreCompileRelease
 > Task :app:parseReleaseLocalResources
 > Task :app:mergeReleaseArtProfile
-> Task :app:mapReleaseSourceSetPaths
-> Task :app:checkReleaseAarMetadata
-> Task :app:compileReleaseNavigationResources
 > Task :app:generateReleaseRFile
-> Task :app:mergeReleaseResources
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources
 > Task :app:createReleaseCompatibleScreenManifests
 > Task :app:extractDeepLinksRelease
 > Task :app:processReleaseMainManifest
 > Task :app:processReleaseManifest
 > Task :app:extractProguardFiles
 > Task :app:mergeReleaseStartupProfile
-> Task :app:processReleaseManifestForPackage
 > Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseResources
 > Task :app:mergeReleaseAssets
 > Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
 > Task :app:collectReleaseDependencies
-> Task :app:processReleaseResources
 > Task :app:sdkReleaseDependencyData
+> Task :app:processReleaseManifestForPackage
 > Task :app:validateSigningRelease
 > Task :app:writeReleaseAppMetadata
 > Task :app:writeReleaseSigningConfigVersions
+> Task :app:processReleaseResources
 > Task :app:compileReleaseKotlin
 > Task :app:compileReleaseJavaWithJavac
 > Task :app:mergeReleaseGeneratedProguardFiles
@@ -56,17 +117,11 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796220973401.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/build-1796221327671.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/ClipboardKeeper/ClipboardKeeper/build/reports/problems/problems-report.html
 
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 1m 56s
+BUILD SUCCESSFUL in 2m 44s
 48 actionable tasks: 48 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 == APK entries ==
