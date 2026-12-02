@@ -12,9 +12,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import io.github.libxposed.api.XposedInterface;
 import io.github.libxposed.api.XposedModule;
@@ -45,6 +48,8 @@ public class HookEntry extends XposedModule {
     private static final String KEY_WRITE_THROTTLE = "clipboard_keeper_broadcast_throttle_ms";
     private static final String KEY_READ_ENABLED = "clipboard_keeper_read_enabled";
     private static final String KEY_READ_THROTTLE = "clipboard_keeper_read_throttle_ms";
+    /** 拒绝读取剪贴板的应用（JSON 数组）；默认空 = 全部允许 */
+    private static final String KEY_READ_DENYLIST = "clipboard_keeper_read_denylist";
 
     private static final long WRITE_DEDUP_MS = 200L;
 
@@ -61,6 +66,9 @@ public class HookEntry extends XposedModule {
     /** 过滤规则原始串 + 解析结果缓存，规则未变就不重新解析 */
     private volatile String filterRaw;
     private volatile FilterRuleSet filterRuleSet;
+    /** 读取拒绝名单原始串 + 解析结果缓存 */
+    private volatile String denyRaw;
+    private volatile Set<String> denySet;
 
     // ---------------------------------------------------------------- 生命周期
 
@@ -162,6 +170,11 @@ public class HookEntry extends XposedModule {
             deoptimize(m);
             hook(m).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                     .intercept(chain -> {
+                        String pkg = firstStringArg(chain);
+                        if (isReadDenied(pkg)) {
+                            // 返回 null，调用方看到的和有内容时的"剪贴板为空"完全一致
+                            return null;
+                        }
                         Object result = chain.proceed();
                         try {
                             onRead(chain, result);
@@ -227,15 +240,7 @@ public class HookEntry extends XposedModule {
         if (!(result instanceof ClipData)) return;
         if (setting(KEY_READ_ENABLED, 0L) != 1L) return;
 
-        String pkg = null;
-        List<Object> args = chain.getArgs();
-        for (int i = 0; i < args.size(); i++) {
-            Object arg = args.get(i);
-            if (arg instanceof String) {
-                pkg = (String) arg;
-                break;
-            }
-        }
+        String pkg = firstStringArg(chain);
         if (pkg == null || pkg.isEmpty()) pkg = "unknown";
 
         long window = setting(KEY_READ_THROTTLE, 1000L);
@@ -243,6 +248,53 @@ public class HookEntry extends XposedModule {
 
         appendRecord("read", pkg, clipToText((ClipData) result));
         sendUpdated();
+    }
+
+    /** getPrimaryClip / setPrimaryClip 的包名参数都是第一个 String 实参 */
+    private static String firstStringArg(XposedInterface.Chain chain) {
+        List<Object> args = chain.getArgs();
+        for (int i = 0; i < args.size(); i++) {
+            Object arg = args.get(i);
+            if (arg instanceof String) return (String) arg;
+        }
+        return null;
+    }
+
+    /** 是否在"拒绝读取"名单里；名单没变就不重复解析 */
+    private boolean isReadDenied(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        try {
+            String raw = settingString(KEY_READ_DENYLIST);
+            if (!raw.equals(denyRaw)) {
+                denySet = parseDeny(raw);
+                denyRaw = raw;
+            }
+            Set<String> set = denySet;
+            return set != null && set.contains(pkg);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static Set<String> parseDeny(String raw) {
+        if (raw == null) return Collections.emptySet();
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty() || "null".equals(trimmed)) return Collections.emptySet();
+        Set<String> out = new HashSet<>();
+        try {
+            org.json.JSONArray array = new org.json.JSONArray(trimmed);
+            for (int i = 0; i < array.length(); i++) {
+                String pkg = array.optString(i, "");
+                if (!pkg.isEmpty()) out.add(pkg);
+            }
+        } catch (Throwable t) {
+            // 兼容逗号分隔的旧格式
+            for (String pkg : trimmed.split(",")) {
+                String value = pkg.trim();
+                if (!value.isEmpty()) out.add(value);
+            }
+        }
+        return out;
     }
 
     // -------------------------------------------------------------- 过滤规则

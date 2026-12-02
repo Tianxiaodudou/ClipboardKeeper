@@ -206,6 +206,7 @@ class SettingsActivity : ComponentActivity() {
                         ) { picker = Picker.READ_THROTTLE }
                     }
                 }
+                item { ReadPermissionEntry() }
                 item {
                     PickerRow(
                         title = getString(R.string.set_max_records),
@@ -335,6 +336,31 @@ class SettingsActivity : ComponentActivity() {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(text = value, fontSize = 13.sp, color = Color.Gray, maxLines = 1)
                 Spacer(modifier = Modifier.width(6.dp))
+                Text(text = "›", fontSize = 18.sp, color = Color.Gray)
+            }
+        }
+    }
+
+    @Composable
+    private fun ReadPermissionEntry() {
+        AppCard(
+            modifier = Modifier.fillMaxWidth().clickable {
+                startActivity(Intent(this@SettingsActivity, ReadPermissionActivity::class.java))
+            }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(AppDims.CardPadding),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = getString(R.string.set_read_permission), fontSize = 15.sp)
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = getString(R.string.set_read_permission_hint),
+                        fontSize = 12.sp,
+                        color = Color.Gray
+                    )
+                }
                 Text(text = "›", fontSize = 18.sp, color = Color.Gray)
             }
         }

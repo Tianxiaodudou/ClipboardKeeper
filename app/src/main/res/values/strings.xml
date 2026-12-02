@@ -57,6 +57,14 @@
     <string name="set_filter_rules">过滤规则</string>
     <string name="set_filter_rules_hint">命中规则的复制内容会被直接拦截</string>
 
+    <string name="set_read_permission">应用读取权限</string>
+    <string name="set_read_permission_hint">默认全部允许，可逐个拒绝读取剪贴板</string>
+    <string name="read_permission_title">应用读取权限</string>
+    <string name="read_permission_hint">默认全部允许。关闭某个应用后，它读取剪贴板时只会拿到「空剪贴板」，不会报错。</string>
+    <string name="read_permission_count">共 %1$d 个应用</string>
+    <string name="read_permission_loading">正在加载应用列表…</string>
+    <string name="read_permission_save_failed">保存失败，请确认已授予 Root 权限</string>
+
     <string name="filter_title">过滤规则</string>
     <string name="filter_add">新建规则</string>
     <string name="filter_edit">编辑</string>

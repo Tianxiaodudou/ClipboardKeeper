@@ -39,6 +39,13 @@
             android:theme="@style/Theme.ClipboardKeeper.Settings" />
 
         <activity
+            android:name=".ui.ReadPermissionActivity"
+            android:exported="false"
+            android:label="@string/read_permission_title"
+            android:parentActivityName=".ui.SettingsActivity"
+            android:theme="@style/Theme.ClipboardKeeper.Settings" />
+
+        <activity
             android:name=".ui.FilterRuleEditActivity"
             android:exported="false"
             android:label="@string/filter_title"
