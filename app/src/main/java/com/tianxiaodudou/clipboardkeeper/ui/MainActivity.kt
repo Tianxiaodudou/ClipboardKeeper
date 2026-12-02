@@ -4,11 +4,16 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +26,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +39,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +60,7 @@ import top.yukonga.miuix.kmp.theme.ThemeController
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** 主界面：列表 + 刷新 / 清空 / 设置，全部使用 Miuix 组件。 */
 class MainActivity : ComponentActivity() {
@@ -58,6 +69,12 @@ class MainActivity : ComponentActivity() {
     private var rootGranted by mutableStateOf(false)
     private var expandedIds by mutableStateOf<Set<Long>>(emptySet())
     private var showClearDialog by mutableStateOf(false)
+
+    /** 包名 → 应用名 / 图标；图标解码和 PM 查询都放在后台线程。 */
+    private data class AppEntry(val label: String, val icon: ImageBitmap?)
+
+    private var appInfos by mutableStateOf<Map<String, AppEntry>>(emptyMap())
+    private val appInfoCache = HashMap<String, AppEntry>()
 
     private val timeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
     private lateinit var updateReceiver: ClipUpdateReceiver
@@ -103,6 +120,7 @@ class MainActivity : ComponentActivity() {
         ClipSync.refresh(this) { ok, message, inserted, list ->
             if (ok) {
                 records = list ?: emptyList()
+                loadAppInfos(records)
                 if (manual) toast(getString(R.string.refresh_done, inserted))
             } else if (manual) {
                 toast(
@@ -120,6 +138,45 @@ class MainActivity : ComponentActivity() {
             refresh(false)
         }
     }
+
+    private fun loadAppInfos(list: List<ClipRecord>) {
+        val packages = list.map { it.sourcePackage }.distinct()
+        val missing = synchronized(appInfoCache) { packages.filter { !appInfoCache.containsKey(it) } }
+        if (missing.isEmpty()) {
+            appInfos = synchronized(appInfoCache) { currentInfos(packages) }
+            return
+        }
+        Thread {
+            val pm = applicationContext.packageManager
+            val resolved = HashMap<String, AppEntry>(missing.size)
+            for (pkg in missing) resolved[pkg] = resolveAppEntry(pm, pkg)
+            synchronized(appInfoCache) { appInfoCache.putAll(resolved) }
+            runOnUiThread { appInfos = synchronized(appInfoCache) { currentInfos(packages) } }
+        }.start()
+    }
+
+    private fun currentInfos(packages: List<String>): Map<String, AppEntry> =
+        packages.mapNotNull { pkg -> appInfoCache[pkg]?.let { pkg to it } }.toMap()
+
+    private fun resolveAppEntry(pm: PackageManager, pkg: String): AppEntry = try {
+        val info = pm.getApplicationInfo(pkg, 0)
+        AppEntry(
+            pm.getApplicationLabel(info).toString(),
+            pm.getApplicationIcon(info).toImageBitmapOrNull()
+        )
+    } catch (_: Throwable) {
+        // 应用已卸载或包名无效时回退到包名
+        AppEntry(pkg, null)
+    }
+
+    private fun Drawable.toImageBitmapOrNull(): ImageBitmap? = runCatching {
+        // 按显示尺寸解码，避免把 300+px 的自适应图标整张留在内存里
+        val size = (resources.displayMetrics.density * 18f).roundToInt().coerceIn(48, 96)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        setBounds(0, 0, size, size)
+        draw(Canvas(bitmap))
+        bitmap.asImageBitmap()
+    }.getOrNull()
 
     private fun copy(label: String, text: String) {
         try {
@@ -258,17 +315,34 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = record.sourcePackage,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.combinedClickable(
-                        onClick = { },
-                        onLongClick = { copy(getString(R.string.copy_package), record.sourcePackage) }
+                val app = appInfos[record.sourcePackage]
+                val appIcon = app?.icon
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            onClick = { },
+                            onLongClick = { copy(getString(R.string.copy_package), record.sourcePackage) }
+                        )
+                ) {
+                    if (appIcon != null) {
+                        Image(
+                            bitmap = appIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp).clip(RoundedCornerShape(4.dp))
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = app?.label ?: record.sourcePackage,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                )
+                }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = record.content,
