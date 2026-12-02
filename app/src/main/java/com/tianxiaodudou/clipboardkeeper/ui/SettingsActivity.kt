@@ -236,6 +236,8 @@ class SettingsActivity : ComponentActivity() {
                         color = Color.Gray
                     )
                 }
+                // 捐赠卡片：位于「检查更新」按钮 / 版本号之下、简介之上
+                item { DonateCard() }
                 item {
                     Text(
                         text = getString(R.string.about_title),
