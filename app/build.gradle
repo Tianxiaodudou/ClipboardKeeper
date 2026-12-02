@@ -19,7 +19,7 @@ def keystoreAlias = System.getenv('KEY_ALIAS')
 def keystoreKeyPassword = System.getenv('KEY_PASSWORD')
 
 android {
-    namespace 'com.tianxiaodudou.clipboardkeeper'
+    namespace = 'com.tianxiaodudou.clipboardkeeper'
     compileSdk = 37
 
     defaultConfig {
@@ -45,10 +45,10 @@ android {
     buildTypes {
         release {
             // 只使用固定签名密钥；未提供时产物不签名（CI 会直接拦截，绝不回退 debug 签名）
-            signingConfig keystoreFile ? signingConfigs.release : null
+            signingConfig = keystoreFile ? signingConfigs.release : null
             // 开启 R8 混淆 + 资源压缩（Hook 入口与 libsu 的 keep 规则见 proguard-rules.pro）
             minifyEnabled true
-            shrinkResources true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -59,8 +59,8 @@ android {
     }
 
     buildFeatures {
-        buildConfig true
-        compose true
+        buildConfig = true
+        compose = true
     }
 
     packaging {
@@ -70,8 +70,8 @@ android {
     }
 
     lint {
-        abortOnError false
-        checkReleaseBuilds false
+        abortOnError = false
+        checkReleaseBuilds = false
     }
 }
 
