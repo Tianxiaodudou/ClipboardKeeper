@@ -1,8 +1,10 @@
-run=71
-ref=main
+run=72
+ref=v1.0.6
 version=1.0.6 (33)
-status=failure
+status=success
 
 == step outcomes ==
-build=failure pack=skipped upload=skipped
+build=success pack=success upload=success
 == ls dist ==
+total 3212
+-rw-r--r-- 1 runner runner 3287238 Dec  3 12:40 1.0.6-ClipboardKeeper.apk
