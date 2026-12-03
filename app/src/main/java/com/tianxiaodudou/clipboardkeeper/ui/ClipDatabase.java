@@ -160,6 +160,11 @@ public class ClipDatabase extends SQLiteOpenHelper {
         lastTrimAt = System.currentTimeMillis();
     }
 
+    /** 删除单条记录。 */
+    public void deleteById(long id) {
+        getWritableDatabase().delete(TABLE, "id = ?", new String[]{String.valueOf(id)});
+    }
+
     /** 内容超过 100KB 时截断并加标记。 */
     public static String truncate(String content) {
         if (content == null) return "";

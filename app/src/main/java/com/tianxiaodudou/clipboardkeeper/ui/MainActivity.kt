@@ -12,19 +12,25 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -33,7 +39,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,8 +51,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tianxiaodudou.clipboardkeeper.R
@@ -61,6 +72,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.math.roundToInt
 
 /** 主界面：列表 + 刷新 / 清空 / 设置，全部使用 Miuix 组件。 */
 class MainActivity : ComponentActivity() {
@@ -69,6 +81,10 @@ class MainActivity : ComponentActivity() {
     private var rootGranted by mutableStateOf(false)
     private var expandedIds by mutableStateOf<Set<Long>>(emptySet())
     private var showClearDialog by mutableStateOf(false)
+    /** 当前左滑露出删除按钮的记录 */
+    private var revealedId by mutableStateOf<Long?>(null)
+    /** 等待二次确认删除的记录 */
+    private var pendingDelete by mutableStateOf<ClipRecord?>(null)
 
     /** 包名 → 应用名 / 图标；图标解码和 PM 查询都放在后台线程。 */
     private data class AppEntry(val label: String, val icon: ImageBitmap?)
@@ -137,6 +153,20 @@ class MainActivity : ComponentActivity() {
             toast(getString(R.string.cleared))
             refresh(false)
         }
+    }
+
+    private fun deleteRecord(record: ClipRecord) {
+        Thread {
+            try {
+                ClipDatabase.get(this).deleteById(record.id)
+            } catch (_: Throwable) {
+            }
+            runOnUiThread {
+                records = records.filterNot { it.id == record.id }
+                if (revealedId == record.id) revealedId = null
+                toast(getString(R.string.record_deleted))
+            }
+        }.start()
     }
 
     private fun loadAppInfos(list: List<ClipRecord>) {
@@ -267,6 +297,31 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            val toDelete = pendingDelete
+            if (toDelete != null) {
+                OverlayDialog(
+                    title = getString(R.string.record_delete_title),
+                    summary = getString(R.string.record_delete_msg),
+                    show = true,
+                    onDismissRequest = { pendingDelete = null }
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        TextButton(insideMargin = CompactButton.InsideMargin, minHeight = CompactButton.MinHeight, minWidth = CompactButton.MinWidth, cornerRadius = CompactButton.CornerRadius,
+                            text = getString(R.string.cancel),
+                            onClick = { pendingDelete = null },
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(insideMargin = CompactButton.InsideMargin, minHeight = CompactButton.MinHeight, minWidth = CompactButton.MinWidth, cornerRadius = CompactButton.CornerRadius,
+                            text = getString(R.string.confirm),
+                            onClick = {
+                                pendingDelete = null
+                                deleteRecord(toDelete)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -287,16 +342,81 @@ class MainActivity : ComponentActivity() {
         }
         val expanded = expandedIds.contains(record.id)
 
-        AppCard(modifier = Modifier.fillMaxWidth()) {
-            Column(
+        val revealed = revealedId == record.id
+        val revealWidth = with(LocalDensity.current) { 76.dp.toPx() }
+        var dragging by remember(record.id) { mutableStateOf(false) }
+        var targetX by remember(record.id) { mutableFloatStateOf(if (revealed) -revealWidth else 0f) }
+        val offsetX by animateFloatAsState(
+            targetValue = targetX,
+            animationSpec = if (dragging) snap() else tween(160),
+            label = "record-swipe"
+        )
+        LaunchedEffect(revealed) {
+            targetX = if (revealed) -revealWidth else 0f
+        }
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.matchParentSize(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(76.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFFD32F2F))
+                        .clickable {
+                            revealedId = null
+                            pendingDelete = record
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = getString(R.string.record_delete),
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            AppCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .combinedClickable(
-                        onClick = { toggleExpanded(record) },
-                        onLongClick = { copy(getString(R.string.copy_content), record.content) }
-                    )
-                    .padding(AppDims.CardPadding)
+                    .offset { IntOffset(offsetX.roundToInt(), 0) }
+                    .pointerInput(record.id, revealWidth) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragging = true },
+                            onDragCancel = {
+                                dragging = false
+                                val open = revealed
+                                targetX = if (open) -revealWidth else 0f
+                            },
+                            onDragEnd = {
+                                val open = targetX < -revealWidth / 2f
+                                dragging = false
+                                targetX = if (open) -revealWidth else 0f
+                                revealedId = if (open) record.id
+                                else if (revealedId == record.id) null else revealedId
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                change.consume()
+                                targetX = (targetX + dragAmount).coerceIn(-revealWidth, 0f)
+                            }
+                        )
+                    }
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .combinedClickable(
+                            onClick = {
+                                if (revealed) revealedId = null else toggleExpanded(record)
+                            },
+                            onLongClick = { copy(getString(R.string.copy_content), record.content) }
+                        )
+                        .padding(AppDims.CardPadding)
+                ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = badge,
@@ -350,6 +470,7 @@ class MainActivity : ComponentActivity() {
                     maxLines = if (expanded) Int.MAX_VALUE else 3,
                     overflow = TextOverflow.Ellipsis
                 )
+                }
             }
         }
     }

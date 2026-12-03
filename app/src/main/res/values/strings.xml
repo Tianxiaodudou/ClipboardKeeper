@@ -44,6 +44,10 @@
     <string name="download_started">已开始下载，完成后请在通知栏或「下载」目录手动安装</string>
     <string name="update_title">检查更新</string>
 
+    <string name="record_delete">删除</string>
+    <string name="record_delete_title">删除这条记录？</string>
+    <string name="record_delete_msg">删除后不可恢复。</string>
+    <string name="record_deleted">已删除</string>
     <string name="copy_failed">复制失败：%1$s</string>
     <string name="refresh_busy">正在刷新，请稍候</string>
     <string name="refresh_no_root">未获得 Root 权限，请在 KernelSU 管理器中为本应用开启</string>
